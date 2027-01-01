@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YMCA Plan">
+<title>YMCA 4-Week Tracker</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:10px 10px 32px;background:#090d16;color:#fff;font-family:-apple-system,sans-serif;font-weight:700}
+.top{position:sticky;top:0;background:#090d16;padding:6px 0 8px;border-bottom:1px solid #334155}
+.st{color:#38bdf8;font-size:17px;text-align:center;margin-bottom:6px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.tm{font-size:24px;color:#facc15;min-width:64px;font-variant-numeric:tabular-nums}
+.dn{color:#22c55e}
+button{font:inherit;color:#fff;border:1px solid #334155;background:#1e293b;border-radius:9px;padding:8px 9px;font-size:13px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0 5px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:5px 0}
+.aw{background:#0284c7;border-color:#38bdf8}
+.ad{background:#2563eb;border-color:#3b82f6}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:8px 0;gap:6px;font-size:14px}
+.cd{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:9px}
+.ch{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;font-size:14px}
+.bg{background:#0f172a;border:1px solid #334155;color:#facc15;border-radius:99px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.cu{font-size:11px;font-weight:500;color:#94a3b8;margin-bottom:6px}
+.sr{display:grid;grid-template-columns:auto 1fr 1fr auto;align-items:center;gap:5px;padding:6px 0;border-top:1px solid #334155}
+.sp{display:flex;align-items:center;justify-content:space-between;background:#0f172a;border:1px solid #334155;border-radius:8px;font-size:12px}
+.sp button{border:0;background:none;padding:6px 8px;font-size:15px}
+.lg{background:#166534;border-color:#22c55e;font-size:12px;white-space:nowrap}
+.ok{background:#16a34a;border-color:#4ade80}
+</style>
+</head>
+<body>
+<div class="top"><div class="st" id="st">0/0 sets • 0 lb</div><div class="r"><div class="tm" id="tm">0:00</div><div class="r"><button onclick="go(60)">60s</button><button onclick="go(75)">75s</button><button onclick="go(90)">90s</button><button onclick="sp()">Stop</button></div></div></div>
+<div class="g4" id="ws"></div><div class="g3" id="ds"></div>
+<div class="hd"><span id="tt"></span><button onclick="rs()">Reset Day</button></div>
+<div id="ls"></div>
+<div class="cd cu">Warm-up: 10m cross-trainer or 20m walk + 2x15 light face pulls &amp; hip hinges. Exhale on effort, never hold breath, leave 2-3 reps in reserve (RPE 7-8).</div>
+<script>
+const S1=[
+["Workout A","Push & Quad",[["Seated Leg Press",90,12,"Feet flat, mid-platform"],["Machine Chest Press",90,12,"Elbows ~45 deg"],["Seated Cable Row (V-Bar)",75,12,"Pull to lower ribs"],["Seated Leg Extension",75,12,"2s lift, pause at top"],["Machine Shoulder Press",75,12,"Shy of full lockout"],["Cable Triceps Rope Pressdown",60,12,"Spread rope at bottom"],["Dead Bug (/side)",60,10,"Lower back on mat"]]],
+["Workout B","Pull & Posterior",[["Seated Leg Curl",90,12,"Torso supported"],["Lat Pulldown (Wide/Neutral)",90,12,"Pull to upper chest"],["Incline DB Press (30 deg)",90,12,"Neutral angle, safe depth"],["Machine Hip Abduction",60,15,"Hip & pelvic stability"],["Chest-Supported Machine Row",75,12,"Chest resting on pad"],["Seated DB Bicep Curl",60,12,"Back on bench, no swing"],["Cable Pallof Press (/side)",60,12,"Resist twisting"]]],
+["Workout C","Glutes & Shoulders",[["45 deg Back Ext / Kickback",90,12,"Squeeze glutes, no arch"],["Pec Deck / Machine Fly",75,12,"Soft elbows"],["1-Arm Cable Pulldown (/side)",75,12,"Pull to shoulder level"],["Seated DB Lateral Raise",60,12,"Thumbs level, light"],["Seated Calf Raise",60,15,"Gentle stretch only"],["Cable Face Pulls (Rope)",60,15,"Thumbs back to forehead"],["Machine Ab Crunch",60,12,"Exhale forward"]]]];
+const S2=[
+["Workout A2","Push & Quad Var",[["Hack or Goblet Box Squat",90,10,"Control down to pad"],["Flat DB Press (Neutral)",90,10,"Elbows stop at bench"],["1-Arm DB Row (/side)",75,10,"Pull DB toward hip"],["Seated Leg Curl",75,10,"2s squeeze, slow return"],["1-Arm Cable Lateral (/side)",60,12,"Lift to shoulder height"],["Overhead Cable Rope Ext.",60,10,"Staggered stance"],["Bird-Dog 2s Pause (/side)",60,8,"Keep hips level"]]],
+["Workout B2","Pull & Hinge Var",[["DB Romanian Deadlift",90,10,"Soft knees, hips back"],["Underhand/Neutral Pulldown",90,10,"Elbows down to ribs"],["Incline Machine Chest Press",90,10,"No hard lockout"],["Seated Leg Extension",75,10,"Smooth quad squeeze"],["Seated Face Pull + Ext Rot",60,12,"Thumbs back gently"],["Incline DB Bicep Curl",60,10,"Bench 45-60 deg"],["Side Plank (sec /side)",60,20,"Breathe steadily"]]],
+["Workout C2","Unilateral & Cond",[["Single-Leg Press (/leg)",75,10,"Lighter weight, centered"],["Standing Cable Chest Press",75,10,"Staggered stance"],["Wide-Grip Seated Cable Row",75,10,"Pull to mid-chest"],["Seated DB Front-Lat Raise",60,10,"Pain-free arc"],["Machine Hip Adduction",60,12,"Controlled squeeze"],["Cable Curl + Pushdown SS",60,10,"10-12 each before rest"],["Farmer's Carry (s or Shrug)",60,30,"Only if feet pain-free"]]]];
+const W=[["Wk 1","Wk 1 (1-3)",S1],["Wk 2","Wk 2 (4-6)",S1],["Wk 3","Wk 3 (7-9)",S2],["Wk 4","Wk 4 (10-12)",S2]];
+const K="ymca_4w_v1",mk=d=>d[2].map(e=>[0,1,2].map(()=>({w:0,r:e[2],d:0})));
+let s={w:0,d:0,v:W.map(x=>x[2].map(mk))};
+try{const p=JSON.parse(localStorage.getItem(K));if(p&&p.v&&p.v.length===4)s=p}catch(e){}
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}};
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
+let ti,te=0;const fm=x=>Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+function go(x){clearInterval(ti);const m=document.getElementById("tm");m.className="tm";te=Date.now()+x*1e3;m.textContent=fm(x);ti=setInterval(()=>{const l=Math.max(0,Math.ceil((te-Date.now())/1e3));m.textContent=fm(l);if(!l){clearInterval(ti);m.className="tm dn"}},250)}
+function sp(){clearInterval(ti);const m=document.getElementById("tm");m.className="tm";m.textContent="0:00"}
+function rs(){s.v[s.w][s.d]=mk(W[s.w][2][s.d]);sv();dr()}
+function dr(){const wk=W[s.w],dy=wk[2][s.d],lg=s.v[s.w][s.d];let t=0,d=0,lb=0;lg.forEach(a=>a.forEach(x=>{t++;if(x.d){d++;lb+=x.w*x.r}}));document.getElementById("st").textContent=d+"/"+t+" sets • "+lb.toLocaleString()+" lb";document.getElementById("tt").textContent=wk[1]+" • "+dy[0]+" — "+dy[1];const we=document.getElementById("ws"),de=document.getElementById("ds"),ls=document.getElementById("ls");we.replaceChildren();de.replaceChildren();ls.replaceChildren();W.forEach((x,i)=>{const b=el("button",i===s.w?"aw":"",x[0]);b.onclick=()=>{s.w=i;sv();dr()};we.append(b)});wk[2].forEach((x,i)=>{const b=el("button",i===s.d?"ad":"",x[0]);b.onclick=()=>{s.d=i;sv();dr()};de.append(b)});dy[2].forEach((e,ei)=>{const c=el("div","cd"),h=el("div","ch");h.append(el("span","",e[0]),el("span","bg","Rest: "+e[1]+"s"));c.append(h,el("div","cu",e[3]));lg[ei].forEach((x,si)=>{const r=el("div","sr"),ws=el("div","sp"),rs=el("div","sp"),wm=el("button","","-"),wp=el("button","","+"),rm=el("button","","-"),rp=el("button","","+");wm.onclick=()=>{x.w=Math.max(0,x.w-5);sv();dr()};wp.onclick=()=>{x.w+=5;sv();dr()};rm.onclick=()=>{x.r=Math.max(0,x.r-1);sv();dr()};rp.onclick=()=>{x.r+=1;sv();dr()};ws.append(wm,el("span","",x.w+" lb"),wp);rs.append(rm,el("span","",String(x.r)),rp);const lbBtn=el("button","lg"+(x.d?" ok":""),x.d?"✓ Logged":"✓ Log Set");lbBtn.onclick=()=>{x.d=x.d?0:1;sv();dr()};r.append(el("span","","#"+(si+1)),ws,rs,lbBtn);c.append(r)});ls.append(c)})}
+dr();
+</script>
+</body>
+</html>
